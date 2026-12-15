@@ -1,6 +1,6 @@
 # Verify and troubleshoot
 
-Open **Manage → Setup** for the source that received the installation. Owners and admins can refresh a row or use **Check all setup statuses**. Use the checks for the requested flow.
+Open **Manage → Configuration** for the source that received the installation. Owners and admins can refresh a row or use **Check all setup statuses**. Use the checks for the requested flow.
 
 | Check | Evidence |
 |---|---|

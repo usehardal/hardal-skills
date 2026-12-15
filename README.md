@@ -34,7 +34,7 @@ Open the project you want to work on in Codex and mention `$hardal-setup` in you
 
 > Use $hardal-setup to troubleshoot why our AI Visibility source is still waiting for data.
 
-In the [Hardal dashboard](https://app.hardal.ai), open **Manage → Setup** for the intended source. For DNS, have the **Host** and **Target** ready. For sender installation, use the collection URL, **Tenant ID**, **Source ID**, and the generated snippet for your platform. Keep credentials out of prompts and Git.
+In the [Hardal dashboard](https://app.hardal.ai), open **Manage → Configuration** for the intended source. For DNS, have the **Host** and **Target** ready. For sender installation, use the collection URL, **Tenant ID**, **Source ID**, and the generated snippet for your platform. Keep credentials out of prompts and Git.
 
 ## Check an existing setup
 

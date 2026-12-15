@@ -31,7 +31,7 @@ Modules you may mention:
 | **Trainers / Searchers / Fetchers** | AI agent roles: training crawlers (GPTBot, ClaudeBot), AI search indexers (OAI-SearchBot, PerplexityBot), live user-triggered fetches (ChatGPT-User, Claude-User) |
 | **Legacy** | The older Hardal platform: "Signal", `data-website-id`, `hardal.track()`, `/hardal` script, `app.usehardal.com`. Don't mix legacy instructions into a current setup. If a user sees *Signal URL / Signal ID*, they're in legacy mode |
 
-Dashboard: https://app.hardal.ai. Setup lives under **Manage → Setup**.
+Dashboard: https://app.hardal.ai. Setup lives under **Manage → Configuration**.
 
 ## The "why" talking points
 

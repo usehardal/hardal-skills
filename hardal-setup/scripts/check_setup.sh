@@ -45,7 +45,8 @@ case "${1:-}" in
   -h|--help) usage; exit 0 ;;
   '') usage_error 'Provide the collection Host from Hardal Setup.' ;;
 esac
-host=$(normalize_dns "${1#https://}")
+host=${1#https://}
+host=$(normalize_dns "${host%/}")
 dns_name "$host" || usage_error 'Collection Host must be a DNS hostname.'
 shift
 

@@ -13,7 +13,7 @@ Ask: "Where does your site run, and what sits in front of it?" Then:
 | Their setup | Path | Source |
 |---|---|---|
 | Cloudflare proxies the website (orange cloud on `www`/apex) | **Cloudflare Worker** on the website route | Generated in dashboard |
-| Next.js on Vercel or self-hosted | **`proxy.ts`** (Next 16+) / **`middleware.ts`** (Next ≤15) | Generated in dashboard (see Next.js notes below) |
+| Next.js on Vercel or self-hosted | **`proxy.ts`** (Next 16+) / **`middleware.ts`** (Next ≤15) | Dashboard generates only `proxy.ts` (see Next.js notes below) |
 | Node.js / Express server | **Express middleware** `hardalAgentEvents` | Generated in dashboard |
 | Netlify | **Edge Function** | Full code below (Hardal docs) |
 | AWS CloudFront | Real-time logs → Kinesis → Lambda consumer | Field mapping below |
@@ -24,13 +24,13 @@ Ask: "Where does your site run, and what sits in front of it?" Then:
 
 **More than one layer?** Collect at the outermost configurable layer that sees the original visitor and the public page requests, including cache hits where relevant. For a proxied website in front of Vercel, prefer the Worker if that is the layer with the reliable original request. Confirm proxy topology from the deployment settings and use the platform's trusted client IP source.
 
-**Next.js version.** Use the generated variant for the installed version. Next 16 uses `proxy.ts`, and Next 15 uses `middleware.ts`. Merge with existing routing or auth, preserve the matcher and return behavior, and verify a covered route in the deployed runtime.
+**Next.js version.** The dashboard generates `proxy.ts` with `export function proxy` for every Next.js version. On Next.js 16+, use it as generated. On Next.js 15 and older, rename the file to `middleware.ts` and the exported function to `middleware`. Keep everything else unchanged. Merge with existing routing or auth, preserve the matcher and return behavior, and verify a covered route in the deployed runtime.
 
-**Get the generated code from the dashboard:** **Manage → Setup → (source) → Installation → 4 AI Visibility** → tabs **HTTP API / Next.js / Node.js / Cloudflare** → **Copy**. It already contains their collection URL, Tenant ID and Source ID. Ask the user to paste it to you if you need to merge it into their code (e.g. an existing `proxy.ts` / `middleware.ts` / Worker). Don't hand-write a replacement for the generated Next.js, Node or Cloudflare code when the generated one is available.
+**Get the generated code from the dashboard:** **Manage → Configuration → (source) → Installation → 4 AI Visibility** → tabs **HTTP API / Next.js / Node.js / Cloudflare** → **Copy**. It already contains their collection URL, Tenant ID and Source ID. Ask the user to paste it to you if you need to merge it into their code (e.g. an existing `proxy.ts` / `middleware.ts` / Worker). Don't hand-write a replacement for the generated Next.js, Node or Cloudflare code when the generated one is available.
 
 ## Forward only the required metadata
 - **One forwarding path per request.** Don't run Worker *and* middleware, or visits double-count.
-- **Scope to public page routes.** Forward eligible GET/HEAD requests and send the URL pathname. Leave query strings, private routes, static assets, cookies, and authorization headers out of the payload.
+- **Scope to public page routes.** Forward only eligible GET/HEAD requests. Keep the dashboard-generated forwarding code unchanged when merging it, including how it sends the path. Leave private routes, static assets, cookies, and authorization headers out of the payload.
 - **Use the real client IP** from a trusted source: `CF-Connecting-IP` on Cloudflare, Netlify `context.ip`, Express `req.ip` with `trust proxy` configured correctly, Vercel's forwarded header. Never trust an arbitrary `X-Forwarded-For` the client could set.
 - **Send in the background** using the platform lifecycle API, such as `waitUntil`, and a bounded timeout. Record status and sanitized diagnostics. Keep raw IP addresses and full user agents out of debug logs.
 - If the CDN serves cached pages without hitting the origin, origin middleware won't see those requests. Collect at the CDN instead.

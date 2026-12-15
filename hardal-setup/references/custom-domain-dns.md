@@ -4,7 +4,7 @@ Hardal uses the collection hostname to serve the tracker and receive events for 
 
 ## Copy the dashboard record
 
-In **Manage → Setup**, open the intended source. Expand **Installation → 1 Custom domain** and copy the **Type**, **Name**, **Host**, and **Target**.
+In **Manage → Configuration**, open the intended source. Expand **Installation → 1 Custom domain** and copy the **Type**, **Name**, **Host**, and **Target**.
 
 | DNS field | What to enter |
 |---|---|
@@ -18,7 +18,7 @@ The tenant prefix may differ from `collect`. Preserve all labels from **Host**. 
 
 Find the authoritative DNS provider for the source's zone. Use its CNAME editor. For example, **DNS → Records** in Cloudflare, **Advanced DNS** in Namecheap, the hosted zone's **Create record** in Route 53, or **Settings → Domains → DNS settings** for a Shopify-managed domain. Use the provider's default TTL unless the DNS owner specifies otherwise.
 
-Cloudflare can flatten a proxied CNAME into address records, making the configured target invisible in public CNAME queries. When this is relevant to verification of a new collection record, review **DNS only** for that record with the DNS owner. Current Hardal docs specify the dashboard CNAME, and the proxy requirement for the current platform is pending product confirmation. The website's proxy status is a separate setting.
+Cloudflare can flatten a proxied CNAME into address records, making the configured target invisible in public CNAME queries. When this is relevant to verification of a new collection record, review **DNS only** for that record with the DNS owner. The website's proxy status is a separate setting.
 
 If the hostname already serves another service or the provider reports a record conflict, identify the existing record and its owner. Coordinate a replacement hostname or explicit migration plan with the DNS owner and Hardal before replacing any live records.
 

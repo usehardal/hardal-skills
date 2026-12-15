@@ -14,7 +14,7 @@ Start with the user's goal. Use any repo evidence, Setup screenshot, generated s
 
 ## Dashboard values
 
-Go to **Manage → Setup**, then select **Setup** on the intended website or app source. Next to **Installation**, copy **Tenant ID** and **Source ID**. They are separate UUIDs with the `8-4-4-4-12` hex format. Verify both labels if they may have been swapped. Use the generated collection URL from the selected integration, or the **Host** under **Custom domain**.
+Go to **Manage → Configuration**, then select **Setup** on the intended website or app source. Next to **Installation**, copy **Tenant ID** and **Source ID**. They are separate UUIDs with the `8-4-4-4-12` hex format. Verify both labels if they may have been swapped. Use the generated collection URL from the selected integration, or the **Host** under **Custom domain**.
 
 The source domain is a bare hostname. When normalizing a URL to a hostname, preserve its labels, including `www`. The configured dashboard source and its displayed **Host** determine the installation values. Copy the full **Type**, **Name**, **Host**, and **Target** row when diagnosing the DNS record.
 
