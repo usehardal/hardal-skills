@@ -1,4 +1,4 @@
-import catalog from "./setup.json" with { type: "json" };
+import catalog from "../hardal-setup/setup.json" with { type: "json" };
 
 // Accept one explicit workflow key. Never interpret caller input as a path.
 export function selectSetupGuide(integration) {
