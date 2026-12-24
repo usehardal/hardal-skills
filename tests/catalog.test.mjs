@@ -121,6 +121,7 @@ test("examples and comments never authorize Markdown references", t => {
   const sample = "[Example](references/example.md)";
   write("example/SKILL.md", skill + [
     "```md", sample, "```", "~~~", sample, "~~~", "    " + sample,
+    "![alt " + sample + "](image.png)", "hello@example.com www.example.com",
     "Sample `" + sample + "`", "<!--", sample, "-->", "!" + sample,
   ].join("\n"));
   assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md"]);
@@ -148,6 +149,15 @@ test("escaped Markdown punctuation stays literal outside code spans", t => {
     "`escaped inside \\` [Guide](references/help.md)",
   ]) {
     write("example/SKILL.md", skill.replace("[Guide](references/help.md)", prose));
+    assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md"]);
+  }
+});
+
+test("unmatched backticks are literal and list continuation links are prose", t => {
+  const { write, commit, read } = fixture(t);
+  write("example/references/help.md", "Instructions");
+  for (const prefix of ["A literal ` character.\n", "1. First step.\n\n    Read the "]) {
+    write("example/SKILL.md", skill.replace("[Guide]", prefix + "[Guide]"));
     assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md"]);
   }
 });

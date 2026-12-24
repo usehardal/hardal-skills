@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { marked } from "marked";
 
 function check(ok, message) {
   if (!ok) throw new Error(message);
@@ -27,7 +28,7 @@ function metadata(text, path) {
   check(requires?.every(key => /^[a-z]+(-[a-z]+)*$/.test(key)) &&
     new Set(requires).size === requires.length, "Invalid capabilities: " + path);
   check(!options.has("setup") || options.get("setup") === "setup.json", "Invalid setup path");
-  if (options.get("publish") === "true") return { name, description, path, requires, hasSetup: options.has("setup") };
+  if (options.get("publish") === "true") return { name, description, path, requires, body: body.join("\n---\n"), hasSetup: options.has("setup") };
 }
 
 function setupData(raw, references) {
@@ -47,48 +48,15 @@ function setupData(raw, references) {
   return data;
 }
 
-// Only inline links in prose can opt a file into retrieval.
-function* guideLinks(text) {
-  let fence;
-  let span;
-  let comment = false;
-  for (const line of text.split(/\r?\n/)) {
-    if (fence) {
-      if (fence.test(line)) fence = undefined;
-      continue;
-    }
-    const marker = !comment && !span && /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
-    if (marker) {
-      fence = new RegExp("^ {0,3}" + marker[0] + "{" + marker.length + ",}\\s*$");
-      continue;
-    }
-    if (!comment && !span && /^( {4}|\t)/.test(line)) continue;
-    const prose = /\\[\\`\[!<]|<!--|(`+)|(!?)\[[^\]]*\]\(([^)]+)\)/g;
-    let offset = 0;
-    while (offset < line.length) {
-      if (span || comment) {
-        // Backslashes have no escape semantics inside code or comments.
-        const close = span ? /`+/g : /-->/g;
-        close.lastIndex = offset;
-        const end = close.exec(line);
-        if (!end) break;
-        offset = close.lastIndex;
-        if (span && end[0] !== span) continue;
-        span = undefined;
-        comment = false;
-        continue;
-      }
-      prose.lastIndex = offset;
-      const match = prose.exec(line);
-      if (!match) break;
-      offset = prose.lastIndex;
-      const [token, ticks, image, link] = match;
-      if (ticks) span = ticks;
-      else if (token === "<!--") comment = true;
-      else if (link && !image) yield link;
-    }
-  }
-  check(!span, "Unclosed inline code in published skill");
+// Inspect parsed links only. Never render HTML or fetch link targets.
+function guideLinks(body) {
+  const links = new Set();
+  marked.walkTokens(marked.lexer(body), token => {
+    // Do not descend into image alt text or count auto-linked addresses.
+    if (token.type === "image") token.tokens = [];
+    if (token.type === "link" && token.raw.startsWith("[")) links.add(token.href);
+  });
+  return links;
 }
 
 export function buildCatalog(revision, cwd = process.cwd()) {
@@ -112,9 +80,9 @@ export function buildCatalog(revision, cwd = process.cwd()) {
     const text = read(path);
     const info = metadata(text, path);
     if (!info) continue;
-    const { hasSetup, ...skill } = info;
+    const { body, hasSetup, ...skill } = info;
     const references = new Set();
-    for (const link of guideLinks(text.replaceAll("\r\n", "\n").split("\n---\n").slice(1).join("\n---\n"))) {
+    for (const link of guideLinks(body)) {
       if (/^(https:\/\/|#|scripts\/[a-zA-Z0-9_-]+\.[a-z]+$)/.test(link)) continue;
       const relative = link.split("#")[0];
       check(/^references\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.md$/.test(relative), "Invalid reference in " + path);

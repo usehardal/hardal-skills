@@ -3,6 +3,7 @@
 Run from the repository root using Node.js 22.12 or later and Git.
 
 ```sh
+npm ci --ignore-scripts
 node --test tests/*.test.mjs
 node catalog/build.mjs "$(git rev-parse HEAD)" > catalog.json
 ```
@@ -25,7 +26,7 @@ metadata:
 Read the [guide](references/guide.md).
 ```
 
-Commit the referenced Markdown in the same skill. Use inline links to regular files below `references/`. The builder ignores anchors, external HTTPS links and local script links. It never runs skill code. Only cataloged Markdown paths are eligible for retrieval. Keep private content out of published skills.
+Commit the referenced Markdown in the same skill. Use Markdown links to regular files below `references/`. The builder ignores code examples, images, anchors, external HTTPS links and local script links. It never runs skill code. Only cataloged Markdown paths are eligible for retrieval. Keep private content out of published skills.
 
 Use comma-separated capability names without spaces for `mcp-requires`. `guidance` denotes read-only instructions. Consumers must decline unsupported capabilities and check their own permissions. A skill cannot grant access. Omit publication metadata for local-only skills. Set `mcp-publish` to `"false"` or remove the skill to withdraw it in the next build.
 

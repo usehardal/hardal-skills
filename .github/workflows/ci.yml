@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test skill discovery and setup
         run: node --test tests/*.test.mjs
       - name: Build catalog from the checked-out revision
