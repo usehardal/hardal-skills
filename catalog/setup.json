@@ -1,0 +1,29 @@
+{
+  "clarification": "Which integration are you setting up — Web Analytics, mobile events, backend events or AI Visibility?",
+  "workflows": {
+    "web": {
+      "guide": "https://docs.usehardal.com/setup/web",
+      "reference": "hardal-setup/references/tracker-install.md",
+      "prerequisites": "Use the connected collection domain and review consent and CSP before testing the tracker or Shopify pixel.",
+      "requiredEvidence": "Confirm page_view in Engagement → Events for the intended source. Verify each requested business event in Events and its destination report."
+    },
+    "mobile": {
+      "guide": "https://docs.usehardal.com/setup/mobile",
+      "reference": "hardal-setup/references/server-mobile.md",
+      "prerequisites": "Use the connected collection domain, app User-Agent, approved test source and consent settings.",
+      "requiredEvidence": "Confirm the app test event in Engagement → Events for the intended source. Match occurrence time, parameters and available app session context."
+    },
+    "backend": {
+      "guide": "https://docs.usehardal.com/setup/api",
+      "reference": "hardal-setup/references/server-mobile.md",
+      "prerequisites": "Use the connected collection domain and approved test source. Choose one sender for each business action.",
+      "requiredEvidence": "Confirm the server test event in Engagement → Events for the intended source. Match occurrence time, parameters and available originating session context. For purchases, verify the order appears once in Commerce."
+    },
+    "ai-visibility": {
+      "guide": "https://docs.usehardal.com/setup/ai-visibility",
+      "reference": "hardal-setup/references/ai-visibility.md",
+      "prerequisites": "Use the connected collection domain and identify the CDN or server that sees the original page request.",
+      "requiredEvidence": "Confirm a recognized crawler visit in AI Visibility → Agents → Last Events or Pages. Match source, time, agent and path. Keep verification pending until an eligible crawler visits."
+    }
+  }
+}
