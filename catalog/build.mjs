@@ -54,7 +54,7 @@ export function buildCatalog(revision, cwd = process.cwd()) {
   const git = (...args) => execFileSync("git", ["--no-replace-objects", ...args], { cwd, env, encoding: "utf8" });
   check(git("cat-file", "-t", revision).trim() === "commit", "Expected a commit");
   const files = new Map();
-  for (const row of git("ls-tree", "-rz", revision).split("\0")) {
+  for (const row of git("ls-tree", "--full-tree", "-rz", revision).split("\0")) {
     if (row) files.set(row.slice(row.indexOf("\t") + 1), row.split(" ", 1)[0]);
   }
   function read(path) {

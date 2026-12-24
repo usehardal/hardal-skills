@@ -96,3 +96,11 @@ test("rejects unsafe or duplicate setup keys and missing workflow references", t
   const duplicate = commit();
   assert.throws(() => read(duplicate), /canonical/);
 });
+
+test("a nested working directory still discovers the complete repository", t => {
+  const { cwd, write, commit, read } = fixture(t);
+  write("example/references/help.md", "Instructions");
+  write("example/SKILL.md", skill);
+  const revision = commit();
+  assert.deepEqual(buildCatalog(revision, join(cwd, "example")), read(revision));
+});
