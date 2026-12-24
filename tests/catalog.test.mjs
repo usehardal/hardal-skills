@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -27,7 +27,16 @@ const skill = '---\nname: example\ndescription: Read a report.\nmetadata:\n  mcp
 
 test("discovers added, changed and withdrawn skills at the requested commit", t => {
   const { cwd, write, commit, read } = fixture(t);
-  cpSync(new URL("../hardal-setup", import.meta.url), join(cwd, "hardal-setup"), { recursive: true });
+  mkdirSync(join(cwd, "hardal-setup/references"), { recursive: true });
+  const setup = JSON.parse(readFileSync(new URL("../hardal-setup/setup.json", import.meta.url), "utf8"));
+  const paths = [...new Set(Object.values(setup.workflows).map(item => item.reference))];
+  for (const path of paths) write(path, "Setup instructions");
+  write("hardal-setup/setup.json", JSON.stringify(setup, null, 2));
+  write("hardal-setup/SKILL.md", [
+    "---", "name: hardal-setup", "description: Setup fixture", "metadata:",
+    '  mcp-publish: "true"', '  mcp-requires: "guidance"', '  mcp-setup: "setup.json"', "---",
+    ...paths.map(path => "[Setup](" + path.slice("hardal-setup/".length) + ")"),
+  ].join("\n"));
   write("example/SKILL.md", "---\nname: example\ndescription: Unpublished\n---\nLocal only");
   const first = commit();
   const initial = read(first);
@@ -103,4 +112,16 @@ test("a nested working directory still discovers the complete repository", t => 
   write("example/SKILL.md", skill);
   const revision = commit();
   assert.deepEqual(buildCatalog(revision, join(cwd, "example")), read(revision));
+});
+
+test("examples and comments never authorize Markdown references", t => {
+  const { write, commit, read } = fixture(t);
+  write("example/references/help.md", "Instructions");
+  write("example/references/example.md", "Example only");
+  const sample = "[Example](references/example.md)";
+  write("example/SKILL.md", skill + [
+    "```md", sample, "```", "~~~", sample, "~~~", "    " + sample,
+    "Sample `" + sample + "`", "<!--", sample, "-->", "!" + sample,
+  ].join("\n"));
+  assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md"]);
 });

@@ -47,6 +47,29 @@ function setupData(raw, references) {
   return data;
 }
 
+// Only inline links in prose can opt a file into retrieval.
+function* guideLinks(text) {
+  let fence;
+  let comment = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (fence) {
+      if (fence.test(line)) fence = undefined;
+      continue;
+    }
+    const marker = !comment && /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (marker) {
+      fence = new RegExp("^ {0,3}" + marker[0] + "{" + marker.length + ",}\\s*$");
+      continue;
+    }
+    if (!comment && /^( {4}|\t)/.test(line)) continue;
+    for (const [token, , link] of line.matchAll(/<!--|-->|(`+).*?\1|(?<![!\\])\[[^\]]*\]\(([^)]+)\)/g)) {
+      if (token === "<!--") comment = true;
+      else if (token === "-->") comment = false;
+      else if (!comment && link) yield link;
+    }
+  }
+}
+
 export function buildCatalog(revision, cwd = process.cwd()) {
   check(typeof revision === "string" && /^[a-f0-9]{40}$/.test(revision), "Expected a full commit SHA");
   const env = { ...process.env };
@@ -70,7 +93,7 @@ export function buildCatalog(revision, cwd = process.cwd()) {
     if (!info) continue;
     const { hasSetup, ...skill } = info;
     const references = new Set();
-    for (const [, link] of text.matchAll(/\]\(([^)]+)\)/g)) {
+    for (const link of guideLinks(text)) {
       if (/^(https:\/\/|#|scripts\/[a-zA-Z0-9_-]+\.[a-z]+$)/.test(link)) continue;
       const relative = link.split("#")[0];
       check(/^references\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.md$/.test(relative), "Invalid reference in " + path);
