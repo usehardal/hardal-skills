@@ -125,3 +125,15 @@ test("examples and comments never authorize Markdown references", t => {
   ].join("\n"));
   assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md"]);
 });
+
+test("multiline code spans cannot publish links and prose resumes after the matching delimiter", t => {
+  const { write, commit, read } = fixture(t);
+  write("example/references/help.md", "Instructions");
+  write("example/references/next.md", "More instructions");
+  write("example/references/example.md", "Example only");
+  write("example/SKILL.md", skill + [
+    "Try `sample", "[Example](references/example.md)", "end`.",
+    "Or ``another", "` [Missing](references/missing.md)", "end`` [Next](references/next.md)",
+  ].join("\n"));
+  assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md", "example/references/next.md"]);
+});
