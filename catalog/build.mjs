@@ -63,14 +63,29 @@ function* guideLinks(text) {
       continue;
     }
     if (!comment && !span && /^( {4}|\t)/.test(line)) continue;
-    for (const [token, ticks, link] of line.matchAll(/<!--|-->|(`+)|(?<![!\\])\[[^\]]*\]\(([^)]+)\)/g)) {
-      if (span) {
-        if (ticks === span) span = undefined;
-      } else if (comment) {
-        if (token === "-->") comment = false;
-      } else if (ticks) span = ticks;
+    const prose = /\\[\\`\[!<]|<!--|(`+)|(!?)\[[^\]]*\]\(([^)]+)\)/g;
+    let offset = 0;
+    while (offset < line.length) {
+      if (span || comment) {
+        // Backslashes have no escape semantics inside code or comments.
+        const close = span ? /`+/g : /-->/g;
+        close.lastIndex = offset;
+        const end = close.exec(line);
+        if (!end) break;
+        offset = close.lastIndex;
+        if (span && end[0] !== span) continue;
+        span = undefined;
+        comment = false;
+        continue;
+      }
+      prose.lastIndex = offset;
+      const match = prose.exec(line);
+      if (!match) break;
+      offset = prose.lastIndex;
+      const [token, ticks, image, link] = match;
+      if (ticks) span = ticks;
       else if (token === "<!--") comment = true;
-      else if (link) yield link;
+      else if (link && !image) yield link;
     }
   }
   check(!span, "Unclosed inline code in published skill");

@@ -137,3 +137,17 @@ test("multiline code spans cannot publish links and prose resumes after the matc
   ].join("\n"));
   assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md", "example/references/next.md"]);
 });
+
+test("escaped Markdown punctuation stays literal outside code spans", t => {
+  const { write, commit, read } = fixture(t);
+  write("example/references/help.md", "Instructions");
+  for (const prose of [
+    "\\` [Guide](references/help.md)",
+    "\\` [Guide](references/help.md) \\`",
+    "\\\\`[Example](references/missing.md)` [Guide](references/help.md)",
+    "`escaped inside \\` [Guide](references/help.md)",
+  ]) {
+    write("example/SKILL.md", skill.replace("[Guide](references/help.md)", prose));
+    assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md"]);
+  }
+});
