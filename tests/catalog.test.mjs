@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { buildCatalog } from "../catalog/build.mjs";
+import { releaseCatalog } from "../catalog/release.mjs";
 
 function fixture(t) {
   const cwd = mkdtempSync(join(tmpdir(), "skills-fixture-"));
@@ -160,4 +161,30 @@ test("unmatched backticks are literal and list continuation links are prose", t 
     write("example/SKILL.md", skill.replace("[Guide]", prefix + "[Guide]"));
     assert.deepEqual(read(commit()).skills[0].references, ["example/references/help.md"]);
   }
+});
+
+test("release snapshots follow approved additions, edits, withdrawals and reverts", t => {
+  const { cwd, write, commit } = fixture(t);
+  const guide = skill.replace("reports-read", "guidance");
+  write("example/references/help.md", "Instructions");
+  write("example/SKILL.md", guide);
+  const first = commit();
+  const initial = releaseCatalog(first, cwd);
+  assert.equal(initial.skills.length, 1);
+  assert.equal(initial.revision, first);
+  write("example/SKILL.md", guide.replace("a report", "a chart"));
+  assert.equal(releaseCatalog(commit(), cwd).skills[0].description, "Read a chart.");
+  write("example/SKILL.md", guide.replace('"true"', '"false"'));
+  assert.deepEqual(releaseCatalog(commit(), cwd).skills, []);
+  write("example/SKILL.md", guide);
+  const reverted = releaseCatalog(commit(), cwd);
+  assert.notEqual(reverted.revision, first);
+  assert.deepEqual(reverted.skills, initial.skills);
+  write("example/SKILL.md", skill);
+  const unsupported = commit();
+  assert.throws(() => releaseCatalog(unsupported, cwd), /Unsupported capabilities/);
+  write("example/SKILL.md", guide.replace("help.md", "missing.md"));
+  const incomplete = commit();
+  assert.throws(() => releaseCatalog(incomplete, cwd), /regular/);
+  assert.deepEqual(releaseCatalog(first, cwd), initial);
 });
