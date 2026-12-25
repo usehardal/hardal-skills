@@ -40,7 +40,7 @@ The [local setup example](setup.mjs) selects an exact workflow key or asks for c
 
 ## Publish and consume
 
-The release workflow runs on pushes to protected `main` in `usehardal/hardal-skills`. It checks out the pushed commit, runs tests, and builds one complete JSON asset before passing the GitHub token to the publish step. The job needs Contents write and Pull requests read. It checks the merged PR and the approval on its final head, skips superseded commits and refuses existing tags. No release runs from a pull request.
+The release workflow runs on pushes to protected `main` in `usehardal/hardal-skills`. The read-only job verifies the merged PR and approval on its final head before checkout, then runs tests and builds the complete JSON asset. A separate runner with Contents write downloads that artifact by ID without checking out or executing repository code. It skips superseded commits and refuses existing tags. No release runs from a pull request.
 
 Reserve this repository's **Latest** release for skills. Enable GitHub release immutability in repository settings to protect published tags and assets. A tag alone is not proof of a trusted revision.
 

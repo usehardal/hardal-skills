@@ -1,16 +1,30 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const sha = "a".repeat(40);
-const publisher = fileURLToPath(new URL("../catalog/publish.sh", import.meta.url));
+const workflow = readFileSync(new URL("../.github/workflows/catalog.yml", import.meta.url), "utf8");
+const [build, publish] = workflow.split("\n  publish:\n");
+function script(job) {
+  return job.split("run: |\n")[1].split(/\n(?=      - |  [a-z]+:)/)[0].replace(/^          /gm, "");
+}
+
+test("approval precedes checkout and only an isolated publisher can write", () => {
+  assert.ok(build.includes("latestOpinionatedReviews"));
+  assert.ok(build.indexOf("latestOpinionatedReviews") < build.indexOf("actions/checkout"));
+  assert.doesNotMatch(build, /: write/);
+  assert.ok(build.includes('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'));
+  assert.match(publish, /needs: build/);
+  assert.match(publish, /contents: write/);
+  assert.doesNotMatch(publish, /actions\/checkout|npm |node |bash catalog/);
+  assert.match(publish, /needs.build.outputs.artifact/);
+});
 
 // Supply shell functions in a process with no credentials or executable search path.
 // No test can invoke the GitHub CLI, even on a runner where it is installed.
 function simulate(overrides = {}) {
   const result = spawnSync("/bin/bash", ["-c", `
-    git() { echo "$CHECKOUT"; }
     gh() {
       case "$1 $2" in
         "api "*/pulls) echo "$PR" ;;
@@ -21,13 +35,14 @@ function simulate(overrides = {}) {
         *) return 1 ;;
       esac
     }
-    source "$1"
-  `, "runner", publisher], {
+    ${script(build)}
+    ${script(publish)}
+  `, "runner"], {
     encoding: "utf8",
     env: {
       PATH: "/nonexistent", RUNNER_TEMP: "/staging", GITHUB_REPOSITORY: "usehardal/hardal-skills",
       GITHUB_REF: "refs/heads/main", GITHUB_REF_PROTECTED: "true", GITHUB_EVENT_NAME: "push",
-      GITHUB_SHA: sha, CHECKOUT: sha, MAIN: sha, PR: "42 " + "c".repeat(40), REVIEW: "APPROVED " + "c".repeat(40), TAGS: "0", ...overrides,
+      GITHUB_SHA: sha, MAIN: sha, PR: "42 " + "c".repeat(40), REVIEW: "APPROVED " + "c".repeat(40), TAGS: "0", ...overrides,
     },
   });
   assert.ifError(result.error);
@@ -46,7 +61,7 @@ test("forks, other refs, unreviewed commits, tag reuse and stale runs cannot pub
   for (const change of [
     { GITHUB_REPOSITORY: "fork/hardal-skills" }, { GITHUB_EVENT_NAME: "pull_request" },
     { GITHUB_REF: "refs/heads/other" }, { GITHUB_REF_PROTECTED: "false" },
-    { CHECKOUT: "b".repeat(40) }, { PR: "" }, { PR: "42" }, { REVIEW: "" }, { TAGS: "1" },
+    { PR: "" }, { PR: "42" }, { REVIEW: "" }, { TAGS: "1" },
     { REVIEW: "CHANGES_REQUESTED " + "c".repeat(40) }, { REVIEW: "APPROVED " + "b".repeat(40) },
   ]) {
     const result = simulate(change);
