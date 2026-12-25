@@ -21,4 +21,4 @@ jobs:
       - name: Test skill discovery and setup
         run: node --test tests/*.test.mjs
       - name: Build catalog from the checked-out revision
-        run: node catalog/build.mjs "$GITHUB_SHA" > /dev/null
+        run: node catalog/release.mjs "$GITHUB_SHA" > /dev/null

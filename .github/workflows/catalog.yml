@@ -1,0 +1,35 @@
+name: Publish skills catalog
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: skills-catalog-release
+  queue: max
+
+jobs:
+  publish:
+    if: github.repository == 'usehardal/hardal-skills' && github.ref_protected && github.event.repository.default_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/*.test.mjs
+      - run: node catalog/release.mjs "$GITHUB_SHA" > "$RUNNER_TEMP/catalog.json"
+      - name: Release the reviewed catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash catalog/publish.sh
