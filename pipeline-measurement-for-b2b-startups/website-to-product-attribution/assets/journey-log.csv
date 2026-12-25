@@ -1,0 +1,9 @@
+journey,step,url,client_id,session_id,source
+Email sign-up,Landing page,,,,
+Email sign-up,Sign-up page,,,,
+Email sign-up,After confirmation,,,,
+Email sign-up,App,,,,
+Google sign-up,Landing page,,,,
+Google sign-up,Sign-up page,,,,
+Google sign-up,Back from login,,,,
+Google sign-up,App,,,,

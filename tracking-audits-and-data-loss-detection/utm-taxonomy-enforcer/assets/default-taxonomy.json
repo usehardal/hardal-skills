@@ -1,0 +1,31 @@
+{
+  "sources": {
+    "facebook": ["fb", "facebook.com", "face", "facebook_ads", "facebook-ads"],
+    "instagram": ["ig", "insta", "instagram.com"],
+    "google": ["google.com", "googleads", "google_ads", "google-ads", "adwords"],
+    "tiktok": ["tik_tok", "tik-tok", "tiktok.com", "tt"],
+    "linkedin": ["linkedin.com", "li"],
+    "youtube": ["yt", "youtube.com"],
+    "twitter": ["x", "x.com", "twitter.com", "t.co"],
+    "pinterest": ["pinterest.com"],
+    "bing": ["bing.com"],
+    "newsletter": ["news_letter", "news-letter", "nl"]
+  },
+  "mediums": {
+    "cpc": ["ppc", "paidsearch", "paid_search", "paid-search"],
+    "paid_social": ["paidsocial", "paid-social", "social_paid", "social-paid", "socialpaid"],
+    "organic_social": ["organicsocial", "organic-social"],
+    "social": [],
+    "email": ["e-mail", "e_mail", "mail", "courriel", "correo"],
+    "display": ["banner"],
+    "affiliate": ["affiliates"],
+    "referral": [],
+    "influencer": ["creator"],
+    "sms": [],
+    "push": ["web_push", "mobile_push"],
+    "qr": ["qrcode", "qr_code", "qr-code"]
+  },
+  "ambiguous_mediums": ["ad", "ads", "anzeige", "publicite", "sponsored", "story", "post", "link", "campaign", "kampagne", "campagne"],
+  "required": ["utm_source", "utm_medium", "utm_campaign"],
+  "campaign_pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+}

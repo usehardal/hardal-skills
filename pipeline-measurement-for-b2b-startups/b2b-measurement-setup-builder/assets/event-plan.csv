@@ -1,0 +1,13 @@
+event,when_exactly,sent_from,properties,decision_it_supports,priority
+page_view,Page loaded,browser,"page, referrer, utm fields",Which channels bring visitors,1
+pricing_viewed,Pricing page loaded,browser,,Interest in buying,2
+demo_clicked,Click on the demo button,browser,button_position,Where the page loses people,2
+generate_lead,Lead saved in the backend or CRM,backend,"lead_id, form, first_source, latest_source, company_domain",Which channels bring leads,1
+meeting_booked,Booking confirmed by the booking tool,backend,"lead_id, meeting_type",Lead to meeting rate,1
+meeting_held,Marked as held in the CRM,CRM,"lead_id",No-show rate,2
+lead_qualified,Stage reached in the CRM,CRM,"lead_id, reason_if_rejected",Lead quality by channel,1
+sign_up,Account created in the database,backend,"user_id, account_id, method, first_source, latest_source",Which channels bring users,1
+trial_started,Trial begins,backend,"account_id, plan",Trial volume,1
+activated,First real result in the product,backend,"account_id, definition_version",Onboarding quality,1
+subscription_started,First successful payment,backend,"account_id, plan, value, currency",Paid conversion by channel,1
+subscription_cancelled,Subscription ends,backend,"account_id, reason",Churn by channel,2

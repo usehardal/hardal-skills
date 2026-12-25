@@ -1,0 +1,4 @@
+platform,name,category,role,source,count,value_type,conversions,value,used_by_campaigns
+Google Ads,,,primary,,every,dynamic,,,
+Google Ads,,,secondary,,one,none,,,
+Meta,,,primary,,every,dynamic,,,

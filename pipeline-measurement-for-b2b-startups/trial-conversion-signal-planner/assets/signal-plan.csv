@@ -1,0 +1,5 @@
+event,trigger_in_backend,value_rule,currency,ids_sent,consent_check,platform,sender,role,owner,status
+sign_up,Account created,,,,,,backend,,,
+trial_started,Trial begins,,,,,,backend,,,
+activated,,,,,,,backend,,,
+paid,First successful payment,,,,,,backend,,,

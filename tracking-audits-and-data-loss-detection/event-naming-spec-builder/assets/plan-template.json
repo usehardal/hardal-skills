@@ -1,0 +1,32 @@
+{
+  "company": "Example Store",
+  "version": "1.0",
+  "updated": "2026-01-01",
+  "owner": "Name of the person who approves changes",
+  "assumptions": ["Prices include VAT on the site. The value parameter excludes VAT and shipping."],
+  "common_parameters": [
+    {"name": "channel", "type": "string", "required": true, "example": "web", "source": "Fixed per sender", "description": "web, ios, android, store, or phone"}
+  ],
+  "events": [
+    {
+      "name": "purchase",
+      "status": "keep",
+      "replaces": [],
+      "question": "Which campaigns and products bring revenue?",
+      "trigger": "The backend stores the order with status paid. Once per order, not on page reload.",
+      "channels": ["web"],
+      "senders": ["browser", "backend"],
+      "dedup_key": "transaction_id, also sent as event_id to Meta",
+      "consent": "analytics for GA4, marketing for ad platforms",
+      "key_event": true,
+      "destinations": {"ga4": "purchase", "meta": "Purchase", "tiktok": "Purchase", "google_ads": "Conversion action: Web purchase"},
+      "parameters": [
+        {"name": "transaction_id", "type": "string", "required": true, "example": "ORD-10045", "source": "Order database", "description": "Unique order number"},
+        {"name": "value", "type": "number", "required": true, "example": 84.9, "source": "Order database", "description": "Item total without VAT and shipping"},
+        {"name": "currency", "type": "string", "required": true, "example": "EUR", "source": "Order database", "description": "ISO 4217 code"},
+        {"name": "items", "type": "array", "required": true, "example": [{"item_id": "SKU-1", "item_name": "Linen shirt", "price": 84.9, "quantity": 1}], "source": "Order lines", "description": "item_id matches the product feed"}
+      ],
+      "acceptance": "One test order creates one purchase with the same ID and value as the backend."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+event,os,sender,route,destination,shared_id,identifiers,permission_checked,value,status
+purchase,both,server,direct,appsflyer,,appsflyer_id;customer_user_id,yes,af_revenue,planned
+purchase,both,server,mmp,meta,,appsflyer_id,yes,af_revenue,planned
+purchase,both,server,mmp,google,,appsflyer_id,yes,af_revenue,planned
+tutorial_complete,both,sdk,direct,appsflyer,,appsflyer_id,yes,,live
