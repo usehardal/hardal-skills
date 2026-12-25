@@ -1,6 +1,10 @@
 ---
 name: hardal-setup
 description: Set up or troubleshoot Hardal Web Analytics, mobile or backend event collection, and AI Visibility. Use for Hardal tracker installation, collection-domain DNS, event or consent wiring, and Setup Status issues.
+metadata:
+  mcp-publish: "true"
+  mcp-requires: "guidance"
+  mcp-setup: "setup.json"
 ---
 
 # Hardal setup

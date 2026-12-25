@@ -1,0 +1,24 @@
+name: CI
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: validate / checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test skill discovery and setup
+        run: node --test tests/*.test.mjs
+      - name: Build catalog from the checked-out revision
+        run: node catalog/build.mjs "$GITHUB_SHA" > /dev/null

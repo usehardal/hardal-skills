@@ -1,0 +1,7 @@
+{
+  "name": "hardal-skills",
+  "private": true,
+  "dependencies": {
+    "marked": "18.4.4"
+  }
+}
