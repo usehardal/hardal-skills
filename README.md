@@ -18,6 +18,8 @@ Agent skills for working with Hardal.
 
 `hardal-setup` guides your agent through installing, verifying, and troubleshooting Hardal for the integration you choose.
 
+[`hardal-setup-debug`](hardal-setup-debug/SKILL.md) guides your agent through read-only diagnosis of an existing Hardal setup.
+
 | Workflow | What the skill covers |
 | --- | --- |
 | Web Analytics | Connect the collection domain, install the tracker or Shopify app, wire consent and business events, and verify `page_view`. |
