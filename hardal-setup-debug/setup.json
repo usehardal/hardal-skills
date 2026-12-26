@@ -1,0 +1,35 @@
+{
+  "clarification": "Which existing integration are you diagnosing — Web/GTM, Shopify, mobile, backend, or AI Visibility?",
+  "workflows": {
+    "web": {
+      "guide": "https://docs.usehardal.com/setup/web",
+      "reference": "hardal-setup-debug/references/web.md",
+      "prerequisites": "Identify the intended source, collection domain and deployed page. For GTM, use the published container.",
+      "requiredEvidence": "Confirm the deployed tracker loads, collection accepts a fresh page_view, and Engagement → Events shows it for the intended source and time range. Check the affected business event when in scope."
+    },
+    "shopify": {
+      "guide": "https://docs.usehardal.com/setup/web",
+      "reference": "hardal-setup-debug/references/shopify.md",
+      "prerequisites": "Identify the intended store, collection domain, source, and installed Hardal app pixel.",
+      "requiredEvidence": "Match a fresh storefront page_view to the collection response and Engagement → Events for the intended source. For checkout symptoms, confirm one stored purchase with its order identifier, value, and currency."
+    },
+    "mobile": {
+      "guide": "https://docs.usehardal.com/setup/mobile",
+      "reference": "hardal-setup-debug/references/mobile-backend.md",
+      "prerequisites": "Identify the deployed app build, intended source, and collection domain.",
+      "requiredEvidence": "Match an observed app event with HTTP 202, data.accepted, and a stored event in Engagement → Events for the intended source and occurrence time."
+    },
+    "backend": {
+      "guide": "https://docs.usehardal.com/setup/api",
+      "reference": "hardal-setup-debug/references/mobile-backend.md",
+      "prerequisites": "Identify the deployed backend sender, intended source, and collection domain.",
+      "requiredEvidence": "Match an observed server event with HTTP 202, data.accepted, and a stored event in Engagement → Events for the intended source and occurrence time. For purchases, check that the order appears once in Commerce."
+    },
+    "ai-visibility": {
+      "guide": "https://docs.usehardal.com/setup/ai-visibility",
+      "reference": "hardal-setup-debug/references/ai-visibility.md",
+      "prerequisites": "Identify the intended source, collection domain, and deployed CDN or server sender for public page requests.",
+      "requiredEvidence": "Match an accepted forward to a recognized crawler visit in AI Visibility → Agents → Last Events or Pages by source, time, agent, and path. Keep verification pending without an eligible visit."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# AI Visibility
+
+- Check the deployed CDN or server sender that sees original page requests. Confirm the `/agent-events` path and intended source from Setup. Check whether the deployed route covers the affected public pages and whether CDN cache hits bypass the sender. Check that one layer forwards each request.
+- Read the forwarding status from an existing request. HTTP `202` confirms acceptance for processing. For `204`, inspect `X-Agent-Event-Rejection-Reason`. An ordinary visitor can be filtered with `user-agent-mismatch`. For `ip-mismatch`, have the sender owner check the original IP source and User-Agent in place. For `verification-unavailable`, ask Hardal support to confirm verification status.
+- Match a real recognized crawler visit by source, time, agent, and public path in **AI Visibility → Agents → Last Events** or **Pages**. If forwarding is deployed and no eligible crawler has been observed, mark crawler evidence **No evidence** and report verification as pending. Ask the CDN or server owner for a sanitized forwarding result when sender evidence is missing.
