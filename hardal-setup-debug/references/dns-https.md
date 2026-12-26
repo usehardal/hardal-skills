@@ -11,5 +11,5 @@
 ## 2. HTTPS / TLS
 
 - Check `https://<host>/tracker.js` with certificate validation enabled. Confirm the TLS handshake succeeds, the certificate is valid for the exact Host, and the URL returns HTTP `200` with the tracker script.
-- Record the exact handshake or certificate error. If DNS is correct and Hardal confirms HTTPS/TLS provisioning is pending, report it as Hardal-side provisioning and explicitly tell the customer it is not their error. If provisioning is unconfirmed, ask Hardal support to check it using the Host, DNS result, TLS error, and time.
+- Record the exact handshake or certificate error. If DNS is correct and either the dashboard shows “DNS is ready. HTTPS/TLS provisioning is still pending.” or Hardal confirms HTTPS/TLS provisioning is pending, report it as Hardal-side provisioning and explicitly tell the customer it is not their error. If provisioning is unconfirmed, ask Hardal support to check it using the Host, DNS result, TLS error, and time.
 - Check the custom host response for Cloudflare error `1014` (**CNAME Cross-User Banned**) or HTTP `403`. Record the status and any visible error code. Ask Hardal support to check the custom hostname binding for `1014` and investigate the observed response for `403`.
